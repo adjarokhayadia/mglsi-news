@@ -1,0 +1,300 @@
+:root {
+    --noir: #14141a;
+    --noir-nav: #1c1c24;
+    --gris-carte: #e4e2df;
+    --texte-clair: #f5f4f1;
+    --texte-fonce: #1c1c1c;
+    --accent-sport: #2e7d5b;
+    --accent-sante: #b8394b;
+    --accent-education: #2d5f8a;
+    --accent-politique: #b8862f;
+    --accent-economie: #6b4c9a;
+    --radius: 6px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Work Sans', sans-serif;
+    background: #f0efec;
+    color: var(--texte-fonce);
+}
+
+h1, h2, .logo, .page-title {
+    font-family: 'Fraunces', serif;
+}
+
+/* --- HEADER --- */
+.site-header {
+    background: var(--noir);
+    color: var(--texte-clair);
+}
+
+.masthead {
+    text-align: center;
+    padding: 28px 16px 20px;
+}
+
+.logo {
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--texte-clair);
+    text-decoration: none;
+}
+
+.logo span {
+    color: #d9b25c;
+}
+
+.tagline {
+    margin: 6px 0 0;
+    color: #a3a2a0;
+    font-size: 0.9rem;
+    letter-spacing: 0.03em;
+}
+
+.categories-nav {
+    background: var(--noir-nav);
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    border-top: 1px solid #2a2a33;
+}
+
+.categories-nav a {
+    color: #cfcecb;
+    text-decoration: none;
+    padding: 14px 18px;
+    font-weight: 500;
+    font-size: 0.92rem;
+    border-bottom: 3px solid transparent;
+    transition: all 0.15s ease;
+}
+
+.categories-nav a:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.04);
+}
+
+.categories-nav a.active {
+    color: #fff;
+    border-bottom-color: #d9b25c;
+}
+
+.categories-nav a.admin-link {
+    margin-left: auto;
+    color: #8f8e8c;
+    font-size: 0.82rem;
+}
+
+/* --- CONTAINER --- */
+.container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 32px 16px 60px;
+}
+
+.page-title {
+    text-align: center;
+    font-size: 1.7rem;
+    margin-bottom: 28px;
+}
+
+.empty-state {
+    text-align: center;
+    color: #777;
+    padding: 40px 0;
+}
+
+/* --- ARTICLE CARDS --- */
+.articles-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.article-card, .article-detail {
+    background: var(--gris-carte);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    border-left: 5px solid #999;
+}
+
+/* Couleur de repère par catégorie (id 1..5 du seed SQL) */
+.cat-1 { border-left-color: var(--accent-sport); }
+.cat-2 { border-left-color: var(--accent-sante); }
+.cat-3 { border-left-color: var(--accent-education); }
+.cat-4 { border-left-color: var(--accent-politique); }
+.cat-5 { border-left-color: var(--accent-economie); }
+
+.card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.badge {
+    background: var(--noir);
+    color: #fff;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 3px 9px;
+    border-radius: 20px;
+}
+
+.badge-zone {
+    background: transparent;
+    color: #5a5a5a;
+    border: 1px solid #b4b2ae;
+}
+
+.card-date {
+    font-size: 0.8rem;
+    color: #6a6a6a;
+    margin-left: auto;
+}
+
+.article-card h2 {
+    margin: 4px 0 8px;
+    font-size: 1.3rem;
+}
+
+.article-card h2 a {
+    color: var(--texte-fonce);
+    text-decoration: none;
+}
+
+.article-card h2 a:hover {
+    text-decoration: underline;
+}
+
+.article-card p {
+    margin: 0 0 10px;
+    line-height: 1.5;
+    color: #3a3a3a;
+}
+
+.read-more {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--texte-fonce);
+    text-decoration: none;
+}
+
+/* --- DETAIL PAGE --- */
+.back-link {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: #555;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.article-detail h1 {
+    font-size: 2rem;
+    margin: 10px 0 16px;
+}
+
+.article-content {
+    line-height: 1.7;
+    font-size: 1.02rem;
+}
+
+/* --- FOOTER --- */
+.site-footer {
+    text-align: center;
+    padding: 20px;
+    color: #8a8a8a;
+    font-size: 0.82rem;
+    border-top: 1px solid #ddd;
+}
+
+/* --- ADMIN --- */
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.admin-table th, .admin-table td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid #e5e5e5;
+    font-size: 0.92rem;
+}
+
+.admin-table th {
+    background: var(--noir);
+    color: #fff;
+    font-weight: 500;
+}
+
+.admin-actions a {
+    margin-right: 10px;
+    font-size: 0.85rem;
+    text-decoration: none;
+}
+
+.admin-actions .edit { color: var(--accent-education); }
+.admin-actions .delete { color: var(--accent-sante); }
+
+.admin-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.btn {
+    display: inline-block;
+    background: var(--noir);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: var(--radius);
+    text-decoration: none;
+    font-size: 0.9rem;
+    border: none;
+    cursor: pointer;
+}
+
+.btn:hover { background: #2a2a33; }
+
+.admin-form label {
+    display: block;
+    margin: 14px 0 6px;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.admin-form input, .admin-form select, .admin-form textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #ccc;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+
+.admin-form textarea { min-height: 160px; resize: vertical; }
+
+.alert {
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+}
+.alert-success { background: #dff1e6; color: #1f5c3c; }
+.alert-error { background: #fbe1e1; color: #8a2222; }
+
+@media (max-width: 600px) {
+    .logo { font-size: 1.7rem; }
+    .card-date { margin-left: 0; width: 100%; }
+}

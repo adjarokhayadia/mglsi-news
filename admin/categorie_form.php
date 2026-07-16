@@ -1,14 +1,14 @@
 <?php
-require_once '../config/database.php';
+require_once '../src/autoload.php';
 $base = '../';
+
+$categorieRepository = new CategorieRepository();
 
 $editMode = isset($_GET['id']) && is_numeric($_GET['id']);
 $categorie = ['id' => '', 'libelle' => ''];
 
 if ($editMode) {
-    $stmt = $pdo->prepare("SELECT * FROM Categorie WHERE id = ?");
-    $stmt->execute([$_GET['id']]);
-    $categorie = $stmt->fetch();
+    $categorie = $categorieRepository->findById((int) $_GET['id']);
     if (!$categorie) {
         header('Location: categories.php');
         exit;
@@ -18,7 +18,6 @@ if ($editMode) {
 $pageTitle = $editMode ? 'Modifier une catégorie' : 'Nouvelle catégorie';
 $error = '';
 
-// Traitement du formulaire
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $libelle = trim($_POST['libelle'] ?? '');
 
@@ -28,11 +27,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Le libellé ne doit pas dépasser 20 caractères.';
     } else {
         if ($editMode) {
-            $stmt = $pdo->prepare("UPDATE Categorie SET libelle = ? WHERE id = ?");
-            $stmt->execute([$libelle, $_POST['id']]);
+            $categorieRepository->update((int) $_POST['id'], $libelle);
         } else {
-            $stmt = $pdo->prepare("INSERT INTO Categorie (libelle) VALUES (?)");
-            $stmt->execute([$libelle]);
+            $categorieRepository->create($libelle);
         }
         header('Location: categories.php');
         exit;

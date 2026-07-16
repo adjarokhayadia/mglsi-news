@@ -1,28 +1,17 @@
 <?php
-require_once 'config/database.php';
+require_once 'src/autoload.php';
 
 $pageTitle = 'Accueil';
 $base = '';
 
+$articleRepository = new ArticleRepository();
+
 // Si une catégorie est sélectionnée dans l'URL, on filtre les articles
 if (isset($_GET['categorie']) && is_numeric($_GET['categorie'])) {
-    $stmt = $pdo->prepare(
-        "SELECT Article.*, Categorie.libelle AS categorie_libelle
-         FROM Article
-         JOIN Categorie ON Article.categorie = Categorie.id
-         WHERE Article.categorie = ?
-         ORDER BY Article.dateCreation DESC"
-    );
-    $stmt->execute([$_GET['categorie']]);
+    $articles = $articleRepository->findByCategorie((int) $_GET['categorie']);
 } else {
-    $stmt = $pdo->query(
-        "SELECT Article.*, Categorie.libelle AS categorie_libelle
-         FROM Article
-         JOIN Categorie ON Article.categorie = Categorie.id
-         ORDER BY Article.dateCreation DESC"
-    );
+    $articles = $articleRepository->findAll();
 }
-$articles = $stmt->fetchAll();
 
 require 'includes/header.php';
 ?>
@@ -35,11 +24,13 @@ require 'includes/header.php';
 
 <div class="articles-list">
     <?php foreach ($articles as $article): ?>
-        <article class="article-card cat-<?= $article['categorie'] ?>">
+        <article class="article-card">
             <div class="card-meta">
-                <span class="badge"><?= htmlspecialchars($article['categorie_libelle']) ?></span>
-                <span class="badge badge-zone"><?= htmlspecialchars($article['zone']) ?></span>
-                <span class="card-date"><?= date('d/m/Y', strtotime($article['dateCreation'])) ?></span>
+                <?= htmlspecialchars($article['categorie_libelle']) ?>
+                <span class="sep">·</span>
+                <?= htmlspecialchars($article['zone']) ?>
+                <span class="sep">·</span>
+                <?= date('d/m/Y', strtotime($article['dateCreation'])) ?>
             </div>
             <h2><a href="article.php?id=<?= $article['id'] ?>"><?= htmlspecialchars($article['titre']) ?></a></h2>
             <p><?= htmlspecialchars(mb_substr($article['contenu'], 0, 220)) ?>...</p>

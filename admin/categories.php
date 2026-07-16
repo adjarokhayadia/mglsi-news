@@ -1,24 +1,25 @@
 <?php
-require_once '../config/database.php';
+require_once '../src/autoload.php';
 $base = '../';
 $pageTitle = 'Gestion des catégories';
 
+$categorieRepository = new CategorieRepository();
+$articleRepository = new ArticleRepository();
+
 // Suppression d'une catégorie
 if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['id'])) {
+    $id = (int) $_GET['id'];
     // On vérifie qu'aucun article n'utilise cette catégorie avant de supprimer
-    $check = $pdo->prepare("SELECT COUNT(*) FROM Article WHERE categorie = ?");
-    $check->execute([$_GET['id']]);
-    if ($check->fetchColumn() > 0) {
+    if ($articleRepository->countByCategorie($id) > 0) {
         $error = "Impossible de supprimer : des articles utilisent encore cette catégorie.";
     } else {
-        $del = $pdo->prepare("DELETE FROM Categorie WHERE id = ?");
-        $del->execute([$_GET['id']]);
+        $categorieRepository->delete($id);
         header('Location: categories.php?deleted=1');
         exit;
     }
 }
 
-$categories = $pdo->query("SELECT * FROM Categorie ORDER BY libelle")->fetchAll();
+$categories = $categorieRepository->findAll();
 
 require '../includes/header.php';
 ?>

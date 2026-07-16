@@ -1,21 +1,17 @@
 <?php
-require_once '../config/database.php';
+require_once '../src/autoload.php';
 $base = '../';
 $pageTitle = 'Gestion des articles';
 
+$articleRepository = new ArticleRepository();
+
 if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['id'])) {
-    $del = $pdo->prepare("DELETE FROM Article WHERE id = ?");
-    $del->execute([$_GET['id']]);
+    $articleRepository->delete((int) $_GET['id']);
     header('Location: articles.php?deleted=1');
     exit;
 }
 
-$articles = $pdo->query(
-    "SELECT Article.*, Categorie.libelle AS categorie_libelle
-     FROM Article
-     JOIN Categorie ON Article.categorie = Categorie.id
-     ORDER BY Article.dateCreation DESC"
-)->fetchAll();
+$articles = $articleRepository->findAll();
 
 require '../includes/header.php';
 ?>

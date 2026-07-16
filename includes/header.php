@@ -1,6 +1,7 @@
 <?php
-// Ce fichier suppose que $pdo (config/database.php) est déjà chargé par la page appelante
-$categories = $pdo->query("SELECT * FROM Categorie ORDER BY libelle")->fetchAll();
+// Ce fichier suppose que src/autoload.php est déjà chargé par la page appelante
+$categorieRepository = new CategorieRepository();
+$categories = $categorieRepository->findAll();
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -9,7 +10,7 @@ $categories = $pdo->query("SELECT * FROM Categorie ORDER BY libelle")->fetchAll(
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= isset($pageTitle) ? htmlspecialchars($pageTitle) . ' — ' : '' ?>MGLSI News</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= isset($base) ? $base : '' ?>assets/css/style.css">
 </head>
 <body>

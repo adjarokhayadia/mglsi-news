@@ -1,68 +1,59 @@
-# MGLSI News — Version 1
+# MGLSI News — Version 2 (Refactoring)
 
-Application d'actualités en **PHP procédural** (pas de framework, pas encore de MVC).
+Cette version garde les **mêmes fonctionnalités** que la V1 (accueil, filtre par
+catégorie, détail d'article, CRUD articles/catégories), mais le code a été
+réorganisé pour préparer la future architecture MVC.
+
+## Ce qui a changé par rapport à la V1
+
+| V1 | V2 |
+|---|---|
+| `config/database.php` (script de connexion) | `src/Database.php` (classe singleton `Database::getConnection()`) |
+| SQL écrit directement dans chaque page | SQL centralisé dans `src/Repository/ArticleRepository.php` et `CategorieRepository.php` |
+| `require` manuels de chaque fichier | `src/autoload.php` (autoload automatique des classes) |
+| Les pages font requête + affichage | Les pages appellent le repository, puis affichent (préfigure le contrôleur MVC) |
+
+Aucune requête SQL brute ne subsiste dans `index.php`, `article.php` ou les
+fichiers du dossier `admin/`. Toute la logique d'accès aux données passe par
+les repositories, ce qui évite la duplication et centralise les points de
+modification du schéma.
 
 ## Structure
 
 ```
-mglsi-news-v1/
-├── config/database.php     → connexion PDO à la base
-├── includes/header.php     → en-tête + nav catégories (dynamique)
-├── includes/footer.php     → pied de page
-├── index.php                → accueil, liste des articles, filtre ?categorie=ID
-├── article.php               → détail d'un article ?id=ID
-├── admin/
-│   ├── categories.php        → liste + suppression des catégories
-│   ├── categorie_form.php    → ajout / modification d'une catégorie
-│   ├── articles.php          → liste + suppression des articles
-│   └── article_form.php      → ajout / modification d'un article
-├── assets/css/style.css
-├── assets/js/script.js
+mglsi-news-v2/
+├── src/
+│   ├── Database.php               → connexion PDO (singleton)
+│   ├── autoload.php                → charge les classes automatiquement
+│   └── Repository/
+│       ├── ArticleRepository.php   → tout le SQL sur Article
+│       └── CategorieRepository.php → tout le SQL sur Categorie
+├── includes/header.php, footer.php
+├── index.php / article.php
+├── admin/categories.php, categorie_form.php, articles.php, article_form.php
+├── assets/css/style.css, assets/js/script.js
 └── database/mglsi_news.sql
 ```
 
-## Installation locale (WAMP / XAMPP / Laragon / MAMP)
+## Installation
 
-1. Copier le dossier `mglsi-news-v1` dans le répertoire web de ton serveur
-   (`htdocs` pour XAMPP/Laragon, `www` pour WAMP).
-2. Créer la base de données en important `database/mglsi_news.sql`
-   (via phpMyAdmin : onglet "Importer", ou `mysql -u root -p < database/mglsi_news.sql`).
-3. Vérifier les identifiants dans `config/database.php` :
-   - en local avec XAMPP/Laragon, l'utilisateur est souvent `root` sans mot de passe ;
-   - si tu utilises `mglsi_user` / `passer` comme dans le script SQL, décommente les lignes
-     `GRANT` dans `database/mglsi_news.sql` avant de l'importer.
-4. Ouvrir `http://localhost/mglsi-news-v1/` dans le navigateur.
+Identique à la V1 : copier dans `htdocs`, importer `database/mglsi_news.sql`,
+vérifier les identifiants dans `src/Database.php` (constantes `HOST`, `DBNAME`,
+`USER`, `PASS` en haut de la classe).
 
-## Ce qu'il reste à faire toi-même
-
-- Tester chaque fonctionnalité (ajout/modif/suppression d'article et de catégorie,
-  filtre par catégorie, page de détail).
-- Ajuster `config/database.php` selon ton serveur MySQL réel.
-- Ajouter d'autres articles/catégories pour bien vérifier le comportement dynamique.
-
-## Workflow Git demandé par le projet
-
-```bash
-# Dans ton dossier de projet, une seule fois :
-git init
-git add .
-git commit -m "Version 1 : PHP procédural, CRUD articles et catégories"
-
-# Créer et pousser la branche v1
-git checkout -b v1
-git remote add origin <URL_DE_TON_REPO_GITHUB>
-git push -u origin v1
-```
-
-Pour la suite du projet, chaque nouvelle version part d'une nouvelle branche :
+## Workflow Git
 
 ```bash
 git checkout -b v2
-# ... développement de la v2 ...
+# ... coller les fichiers de cette V2 ...
 git add .
-git commit -m "Version 2 : ..."
+git commit -m "Version 2 : refactoring - repositories + connexion en singleton"
 git push -u origin v2
 ```
 
-Garde `main`/`master` propre (ou fais-en une branche d'intégration) et garde chaque
-version dans sa propre branche pour que l'historique du projet soit lisible par version.
+## Prochaine étape (V3 pressentie)
+
+- Introduire un vrai routeur (front controller) : un seul point d'entrée
+  `index.php` qui dispatche vers des contrôleurs.
+- Séparer clairement Contrôleurs / Vues (dossiers `src/Controller`, `views/`).
+- Passer les données du contrôleur à la vue sans logique métier dans le HTML.

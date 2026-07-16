@@ -1,14 +1,15 @@
 <?php
-require_once '../config/database.php';
+require_once '../src/autoload.php';
 $base = '../';
+
+$articleRepository = new ArticleRepository();
+$categorieRepository = new CategorieRepository();
 
 $editMode = isset($_GET['id']) && is_numeric($_GET['id']);
 $article = ['id' => '', 'titre' => '', 'contenu' => '', 'zone' => 'Senegal', 'categorie' => ''];
 
 if ($editMode) {
-    $stmt = $pdo->prepare("SELECT * FROM Article WHERE id = ?");
-    $stmt->execute([$_GET['id']]);
-    $article = $stmt->fetch();
+    $article = $articleRepository->findById((int) $_GET['id']);
     if (!$article) {
         header('Location: articles.php');
         exit;
@@ -17,7 +18,7 @@ if ($editMode) {
 
 $pageTitle = $editMode ? 'Modifier un article' : 'Nouvel article';
 $error = '';
-$categories = $pdo->query("SELECT * FROM Categorie ORDER BY libelle")->fetchAll();
+$categories = $categorieRepository->findAll();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $titre     = trim($_POST['titre'] ?? '');
@@ -29,18 +30,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Titre, contenu et catégorie sont obligatoires.';
     } else {
         if ($editMode) {
-            $stmt = $pdo->prepare(
-                "UPDATE Article
-                 SET titre = ?, contenu = ?, zone = ?, categorie = ?, dateModification = NOW()
-                 WHERE id = ?"
-            );
-            $stmt->execute([$titre, $contenu, $zone, $categorie, $_POST['id']]);
+            $articleRepository->update((int) $_POST['id'], $titre, $contenu, $zone, (int) $categorie);
         } else {
-            $stmt = $pdo->prepare(
-                "INSERT INTO Article (titre, contenu, zone, categorie)
-                 VALUES (?, ?, ?, ?)"
-            );
-            $stmt->execute([$titre, $contenu, $zone, $categorie]);
+            $articleRepository->create($titre, $contenu, $zone, (int) $categorie);
         }
         header('Location: articles.php');
         exit;
